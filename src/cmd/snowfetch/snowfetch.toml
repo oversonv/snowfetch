@@ -2,7 +2,7 @@
 # scripts/release.py reads and updates [package].version; keep the line format intact.
 [package]
 name = "snowfetch"
-version = "0.6.5"
+version = "1.0.0"
 description = "A fast system information fetch for Linux, in a single static Go binary."
 repository = "https://github.com/oversonv/snowfetch"
 license = "MIT"
