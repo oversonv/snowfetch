@@ -1,8 +1,8 @@
 # Package metadata. Embedded into the binary at build time (go:embed).
 # scripts/release.py reads and updates [package].version; keep the line format intact.
 [package]
-name = "hexfetch"
+name = "snowfetch"
 version = "0.6.5"
 description = "A fast system information fetch for Linux, in a single static Go binary."
-repository = "https://github.com/oversonv/hexfetch"
+repository = "https://github.com/oversonv/snowfetch"
 license = "MIT"

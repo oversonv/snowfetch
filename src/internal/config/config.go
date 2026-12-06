@@ -16,18 +16,18 @@ import (
 	"github.com/pelletier/go-toml/v2"
 	"gopkg.in/yaml.v3"
 
-	"hexfetch/src/internal/diag"
-	moduleRegistry "hexfetch/src/modules"
+	"snowfetch/src/internal/diag"
+	moduleRegistry "snowfetch/src/modules"
 )
 
 //go:embed default.yaml
 var DefaultYAML string
 
 const (
-	// UserDirName, UserSubDirName and UserFileName locate the personal config: $HOME/hex/set/hexfetch.yaml.
+	// UserDirName, UserSubDirName and UserFileName locate the personal config: $HOME/hex/set/snowfetch.yaml.
 	UserDirName    = "hex"
 	UserSubDirName = "set"
-	UserFileName   = "hexfetch.yaml"
+	UserFileName   = "snowfetch.yaml"
 )
 
 type ColorConfig struct {
@@ -175,36 +175,25 @@ func loadYAML(cfg Config, data []byte, configPath string) (Config, []diag.Diagno
 		Source:  configPath,
 		Message: fmt.Sprintf("Loaded config file %q.", configPath),
 	}}
-	if _, present := document["hexfetch"]; !present {
-		if legacyRoot, found := document["nixfetch"]; found {
-			document["hexfetch"] = legacyRoot
-			delete(document, "nixfetch")
-			diagnostics = append(diagnostics, diag.Diagnostic{
-				Level:   diag.Warning,
-				Source:  configPath,
-				Message: `Config root "nixfetch" is deprecated; rename it to "hexfetch".`,
-			})
-		}
-	}
-	checkUnknown(&diagnostics, configPath, "", document, "hexfetch")
-	hexfetchValue, exists := document["hexfetch"]
+	checkUnknown(&diagnostics, configPath, "", document, "snowfetch")
+	snowfetchValue, exists := document["snowfetch"]
 	if !exists {
 		diagnostics = append(diagnostics, diag.Diagnostic{
 			Level:   diag.Warning,
 			Source:  configPath,
-			Message: `Config section "hexfetch" not found; using built-in hexfetch defaults.`,
+			Message: `Config section "snowfetch" not found; using built-in snowfetch defaults.`,
 		})
 		return cfg, diagnostics
 	}
-	hexfetch, ok := asStringMap(hexfetchValue)
+	snowfetch, ok := asStringMap(snowfetchValue)
 	if !ok {
-		addDiagnostic(&diagnostics, configPath, "hexfetch", "expected a YAML mapping")
+		addDiagnostic(&diagnostics, configPath, "snowfetch", "expected a YAML mapping")
 		return cfg, diagnostics
 	}
-	checkUnknown(&diagnostics, configPath, "hexfetch", hexfetch, "logo", "display", "modules")
-	decodeLogo(hexfetch, &cfg, configPath, &diagnostics)
-	decodeDisplay(hexfetch, &cfg, configPath, &diagnostics)
-	decodeModules(hexfetch, &cfg, configPath, &diagnostics)
+	checkUnknown(&diagnostics, configPath, "snowfetch", snowfetch, "logo", "display", "modules")
+	decodeLogo(snowfetch, &cfg, configPath, &diagnostics)
+	decodeDisplay(snowfetch, &cfg, configPath, &diagnostics)
+	decodeModules(snowfetch, &cfg, configPath, &diagnostics)
 	return cfg, diagnostics
 }
 
@@ -215,7 +204,7 @@ func decodeLogo(section map[string]any, cfg *Config, source string, diagnostics 
 	}
 	name, ok := raw.(string)
 	if !ok || strings.TrimSpace(name) == "" {
-		addDiagnostic(diagnostics, source, "hexfetch.logo", "expected a logo name, \"auto\" or \"none\"")
+		addDiagnostic(diagnostics, source, "snowfetch.logo", "expected a logo name, \"auto\" or \"none\"")
 		return
 	}
 	cfg.Logo = strings.TrimSpace(name)
@@ -228,16 +217,16 @@ func decodeDisplay(section map[string]any, cfg *Config, source string, diagnosti
 	}
 	fields, ok := asStringMap(value)
 	if !ok {
-		addDiagnostic(diagnostics, source, "hexfetch.display", "expected a YAML mapping")
+		addDiagnostic(diagnostics, source, "snowfetch.display", "expected a YAML mapping")
 		return
 	}
-	checkUnknown(diagnostics, source, "hexfetch.display", fields, "separator", "separator_char", "separator_length", "key", "color")
-	decodeString(fields, "separator", "hexfetch.display.separator", &cfg.Display.Separator, source, diagnostics)
-	decodeString(fields, "separator_char", "hexfetch.display.separator_char", &cfg.Display.SeparatorChar, source, diagnostics)
+	checkUnknown(diagnostics, source, "snowfetch.display", fields, "separator", "separator_char", "separator_length", "key", "color")
+	decodeString(fields, "separator", "snowfetch.display.separator", &cfg.Display.Separator, source, diagnostics)
+	decodeString(fields, "separator_char", "snowfetch.display.separator_char", &cfg.Display.SeparatorChar, source, diagnostics)
 	if rawLength, present := fields["separator_length"]; present {
 		length, valid := configInteger(rawLength)
 		if !valid || length < 0 || length > 4096 {
-			addDiagnostic(diagnostics, source, "hexfetch.display.separator_length", "expected an integer from 0 to 4096 (0 means automatic width)")
+			addDiagnostic(diagnostics, source, "snowfetch.display.separator_length", "expected an integer from 0 to 4096 (0 means automatic width)")
 		} else {
 			cfg.Display.SeparatorLength = length
 		}
@@ -245,14 +234,14 @@ func decodeDisplay(section map[string]any, cfg *Config, source string, diagnosti
 	if rawKey, present := fields["key"]; present {
 		keyFields, valid := asStringMap(rawKey)
 		if !valid {
-			addDiagnostic(diagnostics, source, "hexfetch.display.key", "expected a YAML mapping")
+			addDiagnostic(diagnostics, source, "snowfetch.display.key", "expected a YAML mapping")
 		} else {
-			checkUnknown(diagnostics, source, "hexfetch.display.key", keyFields, "type")
+			checkUnknown(diagnostics, source, "snowfetch.display.key", keyFields, "type")
 			if rawType, typed := keyFields["type"]; typed {
 				name, isString := rawType.(string)
 				name = strings.ToLower(strings.TrimSpace(name))
 				if !isString || !ValidKeyType(name) {
-					addDiagnostic(diagnostics, source, "hexfetch.display.key.type", "expected one of: string, icon, both")
+					addDiagnostic(diagnostics, source, "snowfetch.display.key.type", "expected one of: string, icon, both")
 				} else {
 					cfg.Display.KeyType = name
 				}
@@ -265,10 +254,10 @@ func decodeDisplay(section map[string]any, cfg *Config, source string, diagnosti
 	}
 	colors, ok := asStringMap(value)
 	if !ok {
-		addDiagnostic(diagnostics, source, "hexfetch.display.color", "expected a YAML mapping")
+		addDiagnostic(diagnostics, source, "snowfetch.display.color", "expected a YAML mapping")
 		return
 	}
-	checkUnknown(diagnostics, source, "hexfetch.display.color", colors, "keys", "title", "output", "separator")
+	checkUnknown(diagnostics, source, "snowfetch.display.color", colors, "keys", "title", "output", "separator")
 	colorFields := []struct {
 		name   string
 		target *Color
@@ -282,7 +271,7 @@ func decodeDisplay(section map[string]any, cfg *Config, source string, diagnosti
 		if raw, exists := colors[field.name]; exists {
 			color, err := ParseColor(raw)
 			if err != nil {
-				addDiagnostic(diagnostics, source, "hexfetch.display.color."+field.name, err.Error())
+				addDiagnostic(diagnostics, source, "snowfetch.display.color."+field.name, err.Error())
 				continue
 			}
 			*field.target = color
@@ -297,7 +286,7 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 	}
 	fields, ok := asStringMap(value)
 	if !ok {
-		addDiagnostic(diagnostics, source, "hexfetch.modules", "expected a YAML mapping")
+		addDiagnostic(diagnostics, source, "snowfetch.modules", "expected a YAML mapping")
 		return
 	}
 	if cfg.Modules.Settings == nil {
@@ -306,13 +295,13 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 	if rawItems, exists := fields["items"]; exists {
 		items, ok := rawItems.([]any)
 		if !ok {
-			addDiagnostic(diagnostics, source, "hexfetch.modules.items", "expected a sequence of module names")
+			addDiagnostic(diagnostics, source, "snowfetch.modules.items", "expected a sequence of module names")
 		} else {
 			parsed := make([]string, 0, len(items))
 			for index, item := range items {
 				name, valid := item.(string)
 				if !valid || strings.TrimSpace(name) == "" {
-					addDiagnostic(diagnostics, source, fmt.Sprintf("hexfetch.modules.items[%d]", index), "expected a non-empty module name")
+					addDiagnostic(diagnostics, source, fmt.Sprintf("snowfetch.modules.items[%d]", index), "expected a non-empty module name")
 					continue
 				}
 				name = strings.TrimSpace(name)
@@ -320,7 +309,7 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 					*diagnostics = append(*diagnostics, diag.Diagnostic{
 						Level:   diag.Warning,
 						Source:  source,
-						Message: fmt.Sprintf("Unknown module %q in hexfetch.modules.items[%d]; the item was ignored.", name, index),
+						Message: fmt.Sprintf("Unknown module %q in snowfetch.modules.items[%d]; the item was ignored.", name, index),
 					})
 					continue
 				}
@@ -337,13 +326,13 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 			*diagnostics = append(*diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
 				Source:  source,
-				Message: fmt.Sprintf("Unknown module configuration section %q; settings were ignored.", "hexfetch.modules."+name),
+				Message: fmt.Sprintf("Unknown module configuration section %q; settings were ignored.", "snowfetch.modules."+name),
 			})
 			continue
 		}
 		moduleFields, valid := asStringMap(fields[name])
 		if !valid {
-			addDiagnostic(diagnostics, source, "hexfetch.modules."+name, "expected a YAML mapping")
+			addDiagnostic(diagnostics, source, "snowfetch.modules."+name, "expected a YAML mapping")
 			continue
 		}
 		spec, exists := cfg.Modules.Settings[name]
@@ -352,21 +341,21 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 		}
 		spec.Type = name
 		allowedFields := append(moduleRegistry.ConfigFields(name), "options")
-		checkUnknown(diagnostics, source, "hexfetch.modules."+name, moduleFields, allowedFields...)
+		checkUnknown(diagnostics, source, "snowfetch.modules."+name, moduleFields, allowedFields...)
 		if hasName(allowedFields, "key") {
-			decodeString(moduleFields, "key", "hexfetch.modules."+name+".key", &spec.Key, source, diagnostics)
+			decodeString(moduleFields, "key", "snowfetch.modules."+name+".key", &spec.Key, source, diagnostics)
 		}
 		if hasName(allowedFields, "text") {
-			decodeString(moduleFields, "text", "hexfetch.modules."+name+".text", &spec.Text, source, diagnostics)
+			decodeString(moduleFields, "text", "snowfetch.modules."+name+".text", &spec.Text, source, diagnostics)
 		}
 		if hasName(allowedFields, "command") {
-			decodeString(moduleFields, "command", "hexfetch.modules."+name+".command", &spec.Command, source, diagnostics)
+			decodeString(moduleFields, "command", "snowfetch.modules."+name+".command", &spec.Command, source, diagnostics)
 		}
 		if hasName(allowedFields, "format") {
-			decodeString(moduleFields, "format", "hexfetch.modules."+name+".format", &spec.Format, source, diagnostics)
+			decodeString(moduleFields, "format", "snowfetch.modules."+name+".format", &spec.Format, source, diagnostics)
 		}
 		if hasName(allowedFields, "key_icon") {
-			decodeString(moduleFields, "key_icon", "hexfetch.modules."+name+".key_icon", &spec.KeyIcon, source, diagnostics)
+			decodeString(moduleFields, "key_icon", "snowfetch.modules."+name+".key_icon", &spec.KeyIcon, source, diagnostics)
 		}
 		// The conflict is judged on the values written in this file only.
 		// spec was seeded from the built-in defaults (title.format is
@@ -379,20 +368,20 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 			*diagnostics = append(*diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
 				Source:  source,
-				Message: "Both hexfetch.modules.title.text and format are set; text takes precedence.",
+				Message: "Both snowfetch.modules.title.text and format are set; text takes precedence.",
 			})
 		}
 		if name == "command" && fileText != "" && fileCommand != "" {
 			*diagnostics = append(*diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
 				Source:  source,
-				Message: "Both hexfetch.modules.command.text and command are set; command takes precedence.",
+				Message: "Both snowfetch.modules.command.text and command are set; command takes precedence.",
 			})
 		}
 		if raw, exists := moduleFields["key_color"]; exists && hasName(allowedFields, "key_color") {
 			color, err := ParseColor(raw)
 			if err != nil {
-				addDiagnostic(diagnostics, source, "hexfetch.modules."+name+".key_color", err.Error())
+				addDiagnostic(diagnostics, source, "snowfetch.modules."+name+".key_color", err.Error())
 			} else {
 				spec.KeyColor = &color
 			}
@@ -400,7 +389,7 @@ func decodeModules(section map[string]any, cfg *Config, source string, diagnosti
 		if raw, exists := moduleFields["options"]; exists {
 			options, valid := asStringMap(raw)
 			if !valid {
-				addDiagnostic(diagnostics, source, "hexfetch.modules."+name+".options", "expected a YAML mapping")
+				addDiagnostic(diagnostics, source, "snowfetch.modules."+name+".options", "expected a YAML mapping")
 			} else {
 				validated := validateModuleOptions(name, options, source, diagnostics)
 				spec.Options = mergeOptions(spec.Options, validated)
@@ -415,7 +404,7 @@ func validateModuleOptions(name string, options map[string]any, source string, d
 	validated := make(map[string]any, len(options))
 	for _, key := range sortedKeys(options) {
 		definition, exists := schema[key]
-		field := "hexfetch.modules." + name + ".options." + key
+		field := "snowfetch.modules." + name + ".options." + key
 		if !exists {
 			*diagnostics = append(*diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
@@ -622,7 +611,7 @@ func findLegacyConfigPath() string {
 	if err != nil {
 		return ""
 	}
-	legacyDirectory := filepath.Join(configDirectory, "hexfetch")
+	legacyDirectory := filepath.Join(configDirectory, "snowfetch")
 	for _, name := range []string{"config.jsonc", "config.json"} {
 		path := filepath.Join(legacyDirectory, name)
 		if _, err := os.Stat(path); err == nil {
@@ -661,17 +650,17 @@ func MigrateLegacyTOML(sourcePath, destinationPath string) ([]diag.Diagnostic, e
 	if err := toml.Unmarshal(data, &document); err != nil {
 		return nil, fmt.Errorf("parse legacy TOML config %q: %w", sourcePath, err)
 	}
-	hexfetchValue, exists := document["hexfetch"]
+	snowfetchValue, exists := document["snowfetch"]
 	if !exists {
-		return nil, errors.New("legacy TOML config does not contain the hexfetch table")
+		return nil, errors.New("legacy TOML config does not contain the snowfetch table")
 	}
-	hexfetch, ok := asStringMap(hexfetchValue)
+	snowfetch, ok := asStringMap(snowfetchValue)
 	if !ok {
-		return nil, errors.New("legacy TOML hexfetch value must be a table")
+		return nil, errors.New("legacy TOML snowfetch value must be a table")
 	}
 	var diagnostics []diag.Diagnostic
 	for _, name := range sortedKeys(document) {
-		if name != "hexfetch" {
+		if name != "snowfetch" {
 			diagnostics = append(diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
 				Source:  sourcePath,
@@ -679,16 +668,16 @@ func MigrateLegacyTOML(sourcePath, destinationPath string) ([]diag.Diagnostic, e
 			})
 		}
 	}
-	if _, exists := hexfetch["logo"]; exists {
-		delete(hexfetch, "logo")
+	if _, exists := snowfetch["logo"]; exists {
+		delete(snowfetch, "logo")
 		diagnostics = append(diagnostics, diag.Diagnostic{
 			Level:   diag.Warning,
 			Source:  sourcePath,
 			Message: "Legacy logo settings were omitted because the current logo is fixed and has no equivalent configuration fields.",
 		})
 	}
-	restoreLegacyTitleSelection(hexfetch, sourcePath, &diagnostics)
-	converted, err := yaml.Marshal(map[string]any{"hexfetch": hexfetch})
+	restoreLegacyTitleSelection(snowfetch, sourcePath, &diagnostics)
+	converted, err := yaml.Marshal(map[string]any{"snowfetch": snowfetch})
 	if err != nil {
 		return diagnostics, fmt.Errorf("encode migrated YAML config: %w", err)
 	}
@@ -713,8 +702,8 @@ func MigrateLegacyTOML(sourcePath, destinationPath string) ([]diag.Diagnostic, e
 	return diagnostics, nil
 }
 
-func restoreLegacyTitleSelection(hexfetch map[string]any, source string, diagnostics *[]diag.Diagnostic) {
-	modules, ok := asStringMap(hexfetch["modules"])
+func restoreLegacyTitleSelection(snowfetch map[string]any, source string, diagnostics *[]diag.Diagnostic) {
+	modules, ok := asStringMap(snowfetch["modules"])
 	if !ok {
 		return
 	}
@@ -858,12 +847,12 @@ func marshalResolvedConfig(cfg Config) ([]byte, error) {
 		}
 		moduleSettings[name] = fields
 	}
-	hexfetch := map[string]any{
+	snowfetch := map[string]any{
 		"logo":    cfg.Logo,
 		"display": display,
 		"modules": moduleSettings,
 	}
-	return yaml.Marshal(map[string]any{"hexfetch": hexfetch})
+	return yaml.Marshal(map[string]any{"snowfetch": snowfetch})
 }
 
 func sortedModuleNames(settings map[string]ModuleSpec) []string {
@@ -900,7 +889,7 @@ func (c Config) SpecsFor(items []string) ([]ModuleSpec, []diag.Diagnostic) {
 			diagnostics = append(diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
 				Source:  "config",
-				Message: fmt.Sprintf("Module %q appears more than once in hexfetch.modules.items; every occurrence reuses the same module settings.", name),
+				Message: fmt.Sprintf("Module %q appears more than once in snowfetch.modules.items; every occurrence reuses the same module settings.", name),
 			})
 		} else if name != "" {
 			seen[name] = true
@@ -916,7 +905,7 @@ func (c Config) SpecsFor(items []string) ([]ModuleSpec, []diag.Diagnostic) {
 		diagnostics = append(diagnostics, diag.Diagnostic{
 			Level:   diag.Warning,
 			Source:  "config",
-			Message: "A separator module is selected without a title module; the horizontal line will use the width of the module output. Add title to hexfetch.modules.items to display the configured title.",
+			Message: "A separator module is selected without a title module; the horizontal line will use the width of the module output. Add title to snowfetch.modules.items to display the configured title.",
 		})
 	}
 	for index, rawName := range items {
@@ -925,7 +914,7 @@ func (c Config) SpecsFor(items []string) ([]ModuleSpec, []diag.Diagnostic) {
 			diagnostics = append(diagnostics, diag.Diagnostic{
 				Level:   diag.Warning,
 				Source:  "config",
-				Message: fmt.Sprintf("Config module at hexfetch.modules.items[%d] has no name.", index),
+				Message: fmt.Sprintf("Config module at snowfetch.modules.items[%d] has no name.", index),
 			})
 			continue
 		}

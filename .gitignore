@@ -10,7 +10,7 @@
 
 # Local build artifacts
 /main
-/hexfetch
+/snowfetch
 /dist/
 
 # Test binary, built with `go test -c`
@@ -51,9 +51,9 @@ go.work.sum
 
 # Personal configs must never be committed
 /config.yaml
-/hexfetch.yaml
+/snowfetch.yaml
 __pycache__/
-hexfetch-build
+snowfetch-build
 
 # Build artifacts
-/hexfetch-build
+/snowfetch-build

@@ -7,9 +7,9 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-// metaTOML is hexfetch.toml, compiled into the binary.
+// metaTOML is snowfetch.toml, compiled into the binary.
 //
-//go:embed hexfetch.toml
+//go:embed snowfetch.toml
 var metaTOML []byte
 
 type packageMeta struct {
@@ -27,10 +27,10 @@ type metaFile struct {
 func parseMeta(data []byte) (packageMeta, error) {
 	var file metaFile
 	if err := toml.Unmarshal(data, &file); err != nil {
-		return packageMeta{}, fmt.Errorf("hexfetch.toml: %w", err)
+		return packageMeta{}, fmt.Errorf("snowfetch.toml: %w", err)
 	}
 	if file.Package.Version == "" {
-		return packageMeta{}, fmt.Errorf("hexfetch.toml: [package].version is empty")
+		return packageMeta{}, fmt.Errorf("snowfetch.toml: [package].version is empty")
 	}
 	return file.Package, nil
 }

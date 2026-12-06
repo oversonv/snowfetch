@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"hexfetch/src/internal/diag"
+	"snowfetch/src/internal/diag"
 )
 
 func writeYAML(t *testing.T, content string) string {
@@ -47,14 +47,14 @@ func TestDefaultEnablesTitleBeforeSeparator(t *testing.T) {
 func TestDefaultPathUsesHexDirectory(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	want := filepath.Join(home, "hex", "set", "hexfetch.yaml")
+	want := filepath.Join(home, "hex", "set", "snowfetch.yaml")
 	if got := DefaultPath(); got != want {
 		t.Fatalf("DefaultPath() = %q, want %q", got, want)
 	}
 }
 
 func TestLoadYAMLDisplayModulesAndColors(t *testing.T) {
-	document := `hexfetch:
+	document := `snowfetch:
   display:
     separator: " | "
     separator_char: "="
@@ -103,7 +103,7 @@ func TestLoadYAMLDisplayModulesAndColors(t *testing.T) {
 }
 
 func TestTermuxFastfetchProfileLoadsWithoutWarnings(t *testing.T) {
-	profilePath := writeYAML(t, `hexfetch:
+	profilePath := writeYAML(t, `snowfetch:
   display:
     separator: " » "
     separator_char: "─"
@@ -202,7 +202,7 @@ func TestTermuxFastfetchProfileLoadsWithoutWarnings(t *testing.T) {
 }
 
 func TestModuleItemsTrimWhitespaceAndKeepOrder(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     items:
       - " shell "
@@ -219,7 +219,7 @@ func TestModuleItemsTrimWhitespaceAndKeepOrder(t *testing.T) {
 }
 
 func TestUnknownModuleItemsAreIgnoredAndReported(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     items:
       - shell
@@ -237,11 +237,11 @@ func TestUnknownModuleItemsAreIgnoredAndReported(t *testing.T) {
 
 func TestInvalidModuleItemsKeepDefaultList(t *testing.T) {
 	defaults := Default()
-	cfg, diagnostics := Load(writeYAML(t, "hexfetch:\n  modules:\n    items: shell\n"))
+	cfg, diagnostics := Load(writeYAML(t, "snowfetch:\n  modules:\n    items: shell\n"))
 	if !reflect.DeepEqual(cfg.Modules.Items, defaults.Modules.Items) {
 		t.Fatalf("invalid items replaced defaults: %q", cfg.Modules.Items)
 	}
-	if !hasWarning(diagnostics, "hexfetch.modules.items") {
+	if !hasWarning(diagnostics, "snowfetch.modules.items") {
 		t.Fatalf("missing invalid items warning: %+v", diagnostics)
 	}
 }
@@ -264,11 +264,11 @@ func TestResolvedConfigPreservesSeparatorLength(t *testing.T) {
 
 func TestInvalidSeparatorLengthKeepsAutomaticWidth(t *testing.T) {
 	for _, value := range []string{"-1", "4097", "wide"} {
-		cfg, diagnostics := Load(writeYAML(t, "hexfetch:\n  display:\n    separator_length: "+value+"\n"))
+		cfg, diagnostics := Load(writeYAML(t, "snowfetch:\n  display:\n    separator_length: "+value+"\n"))
 		if cfg.Display.SeparatorLength != 0 {
 			t.Fatalf("separator_length %q = %d, want automatic width", value, cfg.Display.SeparatorLength)
 		}
-		if !hasWarning(diagnostics, "hexfetch.display.separator_length") {
+		if !hasWarning(diagnostics, "snowfetch.display.separator_length") {
 			t.Fatalf("separator_length %q did not produce a validation warning: %+v", value, diagnostics)
 		}
 	}
@@ -276,7 +276,7 @@ func TestInvalidSeparatorLengthKeepsAutomaticWidth(t *testing.T) {
 
 func TestInvalidDisplayColorKeepsOnlyThatFieldDefault(t *testing.T) {
 	defaults := Default()
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   display:
     separator: " :: "
     color:
@@ -286,13 +286,13 @@ func TestInvalidDisplayColorKeepsOnlyThatFieldDefault(t *testing.T) {
 	if cfg.Display.Separator != " :: " || cfg.Display.Color.Keys != defaults.Display.Color.Keys || cfg.Display.Color.Output != "38;2;1;2;3" {
 		t.Fatalf("partial display color validation failed: %+v", cfg.Display)
 	}
-	if !hasWarning(diagnostics, "hexfetch.display.color.keys") {
+	if !hasWarning(diagnostics, "snowfetch.display.color.keys") {
 		t.Fatalf("missing invalid display color warning: %+v", diagnostics)
 	}
 }
 
 func TestInvalidModuleFieldsPreserveDefaultsAndValidNeighbors(t *testing.T) {
-	document := `hexfetch:
+	document := `snowfetch:
   modules:
     items:
       - title
@@ -346,13 +346,13 @@ func TestInvalidModuleFieldsPreserveDefaultsAndValidNeighbors(t *testing.T) {
 		t.Fatalf("valid exclude entries were not retained: %#v", options["exclude"])
 	}
 	for _, field := range []string{
-		"hexfetch.modules.title.format",
-		"hexfetch.modules.command.key",
-		"hexfetch.modules.command.options",
-		"hexfetch.modules.localip.options.interface",
-		"hexfetch.modules.localip.options.fammily",
-		"hexfetch.modules.localip.options.extra",
-		"hexfetch.modules.localip.options.exclude[1]",
+		"snowfetch.modules.title.format",
+		"snowfetch.modules.command.key",
+		"snowfetch.modules.command.options",
+		"snowfetch.modules.localip.options.interface",
+		"snowfetch.modules.localip.options.fammily",
+		"snowfetch.modules.localip.options.extra",
+		"snowfetch.modules.localip.options.exclude[1]",
 	} {
 		if !hasWarning(diagnostics, field) {
 			t.Errorf("missing warning for %s: %+v", field, diagnostics)
@@ -361,7 +361,7 @@ func TestInvalidModuleFieldsPreserveDefaultsAndValidNeighbors(t *testing.T) {
 }
 
 func TestModuleOptionsValidateTypesRangesAndURLs(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     items:
       - cpuusage
@@ -395,13 +395,13 @@ func TestModuleOptionsValidateTypesRangesAndURLs(t *testing.T) {
 	if _, exists := cfg.Modules.Settings["weather"].Options["url"]; exists {
 		t.Fatal("invalid weather URL was retained")
 	}
-	if !hasWarning(diagnostics, "hexfetch.modules.weather.options.url") {
+	if !hasWarning(diagnostics, "snowfetch.modules.weather.options.url") {
 		t.Fatalf("invalid weather URL did not produce a warning: %+v", diagnostics)
 	}
 }
 
 func TestConflictingTitleAndCommandAliasesAreReported(t *testing.T) {
-	_, diagnostics := Load(writeYAML(t, `hexfetch:
+	_, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     title:
       text: "Text title"
@@ -416,7 +416,7 @@ func TestConflictingTitleAndCommandAliasesAreReported(t *testing.T) {
 }
 
 func TestTitleTextAloneDoesNotConflictWithDefaultFormat(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     title:
       text: "You again?"
@@ -432,7 +432,7 @@ func TestTitleTextAloneDoesNotConflictWithDefaultFormat(t *testing.T) {
 }
 
 func TestModuleSettingsRejectFieldsNotUsedByModule(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     items:
       - shell
@@ -453,10 +453,10 @@ func TestModuleSettingsRejectFieldsNotUsedByModule(t *testing.T) {
 		t.Fatalf("unsupported special module fields were retained: %+v", cfg.Modules.Settings)
 	}
 	for _, field := range []string{
-		"hexfetch.modules.shell.text",
-		"hexfetch.modules.shell.command",
-		"hexfetch.modules.separator.key",
-		"hexfetch.modules.title.key",
+		"snowfetch.modules.shell.text",
+		"snowfetch.modules.shell.command",
+		"snowfetch.modules.separator.key",
+		"snowfetch.modules.title.key",
 	} {
 		if !hasWarning(diagnostics, field) {
 			t.Errorf("missing warning for unsupported module field %s: %+v", field, diagnostics)
@@ -470,7 +470,7 @@ func TestCompletelyInvalidOptionListPreservesPreviousValue(t *testing.T) {
 		Type:    "localip",
 		Options: map[string]any{"exclude": []any{"existing"}},
 	}
-	loaded, diagnostics := loadYAML(cfg, []byte(`hexfetch:
+	loaded, diagnostics := loadYAML(cfg, []byte(`snowfetch:
   modules:
     localip:
       options:
@@ -488,7 +488,7 @@ func TestCompletelyInvalidOptionListPreservesPreviousValue(t *testing.T) {
 }
 
 func TestModuleOptionRangeAndUnknownModuleSettingsAreReported(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, `hexfetch:
+	cfg, diagnostics := Load(writeYAML(t, `snowfetch:
   modules:
     items:
       - cpuusage
@@ -505,7 +505,7 @@ func TestModuleOptionRangeAndUnknownModuleSettingsAreReported(t *testing.T) {
 	if _, exists := cfg.Modules.Settings["cpuusage"].Options["interval_ms"]; exists {
 		t.Fatal("out-of-range cpuusage interval was retained")
 	}
-	for _, field := range []string{"hexfetch.modules.sheell", "interval_ms", "hexfetch.modules.cpuusage.options.typo"} {
+	for _, field := range []string{"snowfetch.modules.sheell", "interval_ms", "snowfetch.modules.cpuusage.options.typo"} {
 		if !hasWarning(diagnostics, field) {
 			t.Errorf("missing warning for %s: %+v", field, diagnostics)
 		}
@@ -562,7 +562,7 @@ func TestLoadDefaultYAMLMatchesDefaultConfig(t *testing.T) {
 }
 
 func TestGenerateCreatesDirectoryAndDoesNotOverwrite(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "nested", "hexfetch", "config.yaml")
+	path := filepath.Join(t.TempDir(), "nested", "snowfetch", "config.yaml")
 	if err := Generate(path); err != nil {
 		t.Fatalf("Generate() error = %v", err)
 	}
@@ -585,14 +585,14 @@ func TestGenerateCreatesDirectoryAndDoesNotOverwrite(t *testing.T) {
 	}
 }
 
-func TestLoadUsesHomeHexfetchConfig(t *testing.T) {
+func TestLoadUsesHomeSnowfetchConfig(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	path := filepath.Join(home, "hex", "set", "hexfetch.yaml")
+	path := filepath.Join(home, "hex", "set", "snowfetch.yaml")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(path, []byte("hexfetch:\n  display:\n    separator: ' | '\n"), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte("snowfetch:\n  display:\n    separator: ' | '\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cfg, diagnostics := Load("")
@@ -608,7 +608,7 @@ func TestOldTOMLPathIsNotMigrated(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	oldPath := filepath.Join(home, "nixos", "nixos.toml")
-	legacyDir := filepath.Join(home, ".config", "hexfetch")
+	legacyDir := filepath.Join(home, ".config", "snowfetch")
 	if err := os.MkdirAll(filepath.Dir(oldPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -616,7 +616,7 @@ func TestOldTOMLPathIsNotMigrated(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
-	if err := os.WriteFile(oldPath, []byte("[hexfetch.display]\nseparator = 'old'\n"), 0o644); err != nil {
+	if err := os.WriteFile(oldPath, []byte("[snowfetch.display]\nseparator = 'old'\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"config.jsonc", "config.json"} {
@@ -640,28 +640,28 @@ func TestMigrateLegacyTOMLToYAMLPreservesSourceAndSupportedSettings(t *testing.T
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	source := filepath.Join(home, "nixos", "nixos.toml")
-	destination := filepath.Join(home, "hex", "set", "hexfetch.yaml")
+	destination := filepath.Join(home, "hex", "set", "snowfetch.yaml")
 	if err := os.MkdirAll(filepath.Dir(source), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	legacy := `[hexfetch.display]
+	legacy := `[snowfetch.display]
 separator = " :: "
 separator_char = "="
 
-[hexfetch.display.color]
+[snowfetch.display.color]
 keys = "38;2;1;2;3"
 
-[hexfetch.modules]
+[snowfetch.modules]
 items = ["title", "separator", "localip"]
 
-[hexfetch.modules.title]
+[snowfetch.modules.title]
 format = "Migrated title"
 
-[hexfetch.modules.localip.options]
+[snowfetch.modules.localip.options]
 family = "4"
 exclude = ["docker", "veth"]
 
-[hexfetch.logo]
+[snowfetch.logo]
 source = "old-logo"
 `
 	if err := os.WriteFile(source, []byte(legacy), 0o644); err != nil {
@@ -701,10 +701,10 @@ func TestMigrateLegacyTOMLRestoresConfiguredTitleBeforeSeparator(t *testing.T) {
 	directory := t.TempDir()
 	source := filepath.Join(directory, "legacy.toml")
 	destination := filepath.Join(directory, "config.yaml")
-	legacy := `[hexfetch.modules]
+	legacy := `[snowfetch.modules]
 items = ["separator", "shell", "uptime"]
 
-[hexfetch.modules.title]
+[snowfetch.modules.title]
 format = "Welcome!"
 `
 	if err := os.WriteFile(source, []byte(legacy), 0o644); err != nil {
@@ -731,7 +731,7 @@ func TestMigrateLegacyTOMLReportsUnknownRootTables(t *testing.T) {
 	directory := t.TempDir()
 	source := filepath.Join(directory, "legacy.toml")
 	destination := filepath.Join(directory, "config.yaml")
-	legacy := "[hexfetch.display]\nseparator = \" :: \"\n\n[other]\nvalue = true\n"
+	legacy := "[snowfetch.display]\nseparator = \" :: \"\n\n[other]\nvalue = true\n"
 	if err := os.WriteFile(source, []byte(legacy), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -755,17 +755,17 @@ func TestMigrateLegacyTOMLIgnoresInvalidAndUnknownSettings(t *testing.T) {
 	directory := t.TempDir()
 	source := filepath.Join(directory, "legacy.toml")
 	destination := filepath.Join(directory, "config.yaml")
-	legacy := `[hexfetch.modules]
+	legacy := `[snowfetch.modules]
 items = ["shell", "sheell"]
 
-[hexfetch.modules.shell]
+[snowfetch.modules.shell]
 key = "Custom shell"
 extra = "unsupported"
 
-[hexfetch.modules.shell.options]
+[snowfetch.modules.shell.options]
 unknown_option = true
 
-[hexfetch.modules.sheell]
+[snowfetch.modules.sheell]
 key = "Typo"
 `
 	if err := os.WriteFile(source, []byte(legacy), 0o644); err != nil {
@@ -803,7 +803,7 @@ func TestMigrateLegacyTOMLDoesNotOverwriteDestination(t *testing.T) {
 	directory := t.TempDir()
 	source := filepath.Join(directory, "legacy.toml")
 	destination := filepath.Join(directory, "config.yaml")
-	if err := os.WriteFile(source, []byte("[hexfetch.display]\nseparator = \"old\"\n"), 0o644); err != nil {
+	if err := os.WriteFile(source, []byte("[snowfetch.display]\nseparator = \"old\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(destination, []byte("keep"), 0o644); err != nil {
@@ -820,8 +820,8 @@ func TestMigrateLegacyTOMLDoesNotOverwriteDestination(t *testing.T) {
 
 func TestYAMLRejectsMultipleDocumentsAndDuplicateKeys(t *testing.T) {
 	inputs := []string{
-		"hexfetch: {}\n---\nhexfetch: {}\n",
-		"hexfetch:\n  display:\n    separator: one\n    separator: two\n",
+		"snowfetch: {}\n---\nsnowfetch: {}\n",
+		"snowfetch:\n  display:\n    separator: one\n    separator: two\n",
 	}
 	for _, input := range inputs {
 		cfg, diagnostics := Load(writeYAML(t, input))
@@ -835,7 +835,7 @@ func TestYAMLRejectsMultipleDocumentsAndDuplicateKeys(t *testing.T) {
 }
 
 func TestYAMLSyntaxErrorKeepsDefaults(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, "hexfetch:\n  display: [\n"))
+	cfg, diagnostics := Load(writeYAML(t, "snowfetch:\n  display: [\n"))
 	if !reflect.DeepEqual(cfg, Default()) {
 		t.Fatalf("invalid YAML changed defaults: %+v", cfg)
 	}
@@ -869,7 +869,7 @@ func TestParseColorSupportsExistingValues(t *testing.T) {
 }
 
 func TestUnknownTopLevelFieldsAreReported(t *testing.T) {
-	_, diagnostics := Load(writeYAML(t, "other: true\nhexfetch: {}\n"))
+	_, diagnostics := Load(writeYAML(t, "other: true\nsnowfetch: {}\n"))
 	if !hasWarning(diagnostics, "Unknown config field \"other\"") {
 		t.Fatalf("unknown top-level field was not reported: %+v", diagnostics)
 	}
@@ -898,7 +898,7 @@ func FuzzParseColor(f *testing.F) {
 }
 
 func FuzzLoadYAML(f *testing.F) {
-	for _, value := range []string{"hexfetch: {}", "", "hexfetch: [", "hexfetch:\n  modules:\n    items: [shell]"} {
+	for _, value := range []string{"snowfetch: {}", "", "snowfetch: [", "snowfetch:\n  modules:\n    items: [shell]"} {
 		f.Add([]byte(value))
 	}
 	defaults := Default()
@@ -908,7 +908,7 @@ func FuzzLoadYAML(f *testing.F) {
 }
 
 func TestLoadKeyIconAndKeyType(t *testing.T) {
-	path := writeYAML(t, "hexfetch:\n  display:\n    key:\n      type: both\n  modules:\n    items:\n      - os\n    os:\n      key: \"OS\"\n      key_icon: \"\\uf313\"\n")
+	path := writeYAML(t, "snowfetch:\n  display:\n    key:\n      type: both\n  modules:\n    items:\n      - os\n    os:\n      key: \"OS\"\n      key_icon: \"\\uf313\"\n")
 	loaded, diagnostics := Load(path)
 	for _, diagnostic := range diagnostics {
 		if diagnostic.Level != diag.Info {
@@ -924,14 +924,14 @@ func TestLoadKeyIconAndKeyType(t *testing.T) {
 }
 
 func TestLoadInvalidKeyTypeKeepsDefault(t *testing.T) {
-	path := writeYAML(t, "hexfetch:\n  display:\n    key:\n      type: wide\n")
+	path := writeYAML(t, "snowfetch:\n  display:\n    key:\n      type: wide\n")
 	loaded, diagnostics := Load(path)
 	if loaded.Display.KeyType != "" {
 		t.Fatalf("KeyType = %q, want the default", loaded.Display.KeyType)
 	}
 	found := false
 	for _, diagnostic := range diagnostics {
-		if diagnostic.Level == diag.Warning && strings.Contains(diagnostic.Message, "hexfetch.display.key.type") {
+		if diagnostic.Level == diag.Warning && strings.Contains(diagnostic.Message, "snowfetch.display.key.type") {
 			found = true
 		}
 	}
@@ -941,21 +941,8 @@ func TestLoadInvalidKeyTypeKeepsDefault(t *testing.T) {
 }
 
 func TestEmbeddedDefaultYAMLIsNotEmpty(t *testing.T) {
-	if !strings.Contains(DefaultYAML, "\nhexfetch:\n") {
-		t.Fatalf("embedded default.yaml has no hexfetch section: %q", DefaultYAML)
-	}
-}
-
-func TestDeprecatedNixfetchRootIsAliasedWithWarning(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, "nixfetch:\n  display:\n    separator: \" :: \"\n"))
-	if cfg.Display.Separator != " :: " {
-		t.Fatalf("separator = %q, want the value from the nixfetch root", cfg.Display.Separator)
-	}
-	if !hasWarning(diagnostics, "deprecated") {
-		t.Fatalf("missing deprecation warning: %+v", diagnostics)
-	}
-	if hasWarning(diagnostics, "Unknown config field") || hasWarning(diagnostics, "not found") {
-		t.Fatalf("alias still reports an unknown root: %+v", diagnostics)
+	if !strings.Contains(DefaultYAML, "\nsnowfetch:\n") {
+		t.Fatalf("embedded default.yaml has no snowfetch section: %q", DefaultYAML)
 	}
 }
 
@@ -980,7 +967,7 @@ func TestMissingExplicitConfigPathWarns(t *testing.T) {
 }
 
 func TestYAMLErrorMessageContainsReason(t *testing.T) {
-	_, diagnostics := Load(writeYAML(t, "hexfetch:\n  display: [\n"))
+	_, diagnostics := Load(writeYAML(t, "snowfetch:\n  display: [\n"))
 	for _, diagnostic := range diagnostics {
 		if diagnostic.Level == diag.Warning && strings.Contains(diagnostic.Message, "YAML parsing error") {
 			if !strings.Contains(diagnostic.Message, "yaml:") {
@@ -995,8 +982,8 @@ func TestYAMLErrorMessageContainsReason(t *testing.T) {
 func TestMigrationKeepsKeyTypeAndKeyIcon(t *testing.T) {
 	directory := t.TempDir()
 	source := filepath.Join(directory, "legacy.toml")
-	destination := filepath.Join(directory, "hexfetch.yaml")
-	legacy := "[hexfetch.display.key]\ntype = \"both\"\n\n[hexfetch.modules]\nitems = [\"os\"]\n\n[hexfetch.modules.os]\nkey_icon = \"X\"\n"
+	destination := filepath.Join(directory, "snowfetch.yaml")
+	legacy := "[snowfetch.display.key]\ntype = \"both\"\n\n[snowfetch.modules]\nitems = [\"os\"]\n\n[snowfetch.modules.os]\nkey_icon = \"X\"\n"
 	if err := os.WriteFile(source, []byte(legacy), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -1022,12 +1009,12 @@ func TestDefaultLogoUsesAutoDetection(t *testing.T) {
 }
 
 func TestLogoNameFromYAML(t *testing.T) {
-	cfg, diagnostics := Load(writeYAML(t, "hexfetch:\n  logo: arch\n"))
-	if cfg.Logo != "arch" || hasWarning(diagnostics, "hexfetch.logo") {
+	cfg, diagnostics := Load(writeYAML(t, "snowfetch:\n  logo: arch\n"))
+	if cfg.Logo != "arch" || hasWarning(diagnostics, "snowfetch.logo") {
 		t.Fatalf("logo = %q, diagnostics = %+v", cfg.Logo, diagnostics)
 	}
-	cfg, diagnostics = Load(writeYAML(t, "hexfetch:\n  logo: 5\n"))
-	if cfg.Logo != "auto" || !hasWarning(diagnostics, "hexfetch.logo") {
+	cfg, diagnostics = Load(writeYAML(t, "snowfetch:\n  logo: 5\n"))
+	if cfg.Logo != "auto" || !hasWarning(diagnostics, "snowfetch.logo") {
 		t.Fatalf("invalid logo changed the default: %q, diagnostics = %+v", cfg.Logo, diagnostics)
 	}
 }

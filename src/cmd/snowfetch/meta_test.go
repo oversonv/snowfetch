@@ -13,7 +13,7 @@ func TestEmbeddedMetaHasValidFields(t *testing.T) {
 	if !regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(meta.Version) {
 		t.Fatalf("version = %q, want X.Y.Z", meta.Version)
 	}
-	if meta.Name != "hexfetch" || meta.Repository == "" || meta.License == "" {
+	if meta.Name != "snowfetch" || meta.Repository == "" || meta.License == "" {
 		t.Fatalf("incomplete metadata: %+v", meta)
 	}
 }
@@ -21,7 +21,7 @@ func TestEmbeddedMetaHasValidFields(t *testing.T) {
 func TestParseMetaRejectsBrokenInput(t *testing.T) {
 	for name, data := range map[string]string{
 		"empty":           "",
-		"no version":      "[package]\nname = \"hexfetch\"\n",
+		"no version":      "[package]\nname = \"snowfetch\"\n",
 		"version in root": "version = \"1.2.3\"\n",
 		"invalid toml":    "[package\nversion = ",
 	} {
@@ -36,7 +36,7 @@ func TestRunVersionPrintsEmbeddedVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "hexfetch " + meta.Version + "\n"
+	want := "snowfetch " + meta.Version + "\n"
 	for _, flag := range []string{"--version", "-v"} {
 		output := captureStdout(t, func() {
 			if code := run([]string{flag}); code != 0 {

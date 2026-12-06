@@ -6,7 +6,7 @@ import (
 
 	"github.com/mattn/go-runewidth"
 
-	"hexfetch/src/internal/logo"
+	"snowfetch/src/internal/logo"
 )
 
 // clip обрезает строку с ANSI-кодами до width колонок и сбрасывает стиль,

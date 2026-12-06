@@ -15,11 +15,11 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-META = ROOT / "src" / "cmd" / "hexfetch" / "hexfetch.toml"
+META = ROOT / "src" / "cmd" / "snowfetch" / "snowfetch.toml"
 TEMPLATE = ROOT / "scripts" / "release_template.md"
-OUT = Path.home() / "hexfetch" / "releases"
+OUT = Path.home() / "snowfetch" / "releases"
 HOST = "github.com"
-REPO = "oversonv/hexfetch"
+REPO = "oversonv/snowfetch"
 TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 VERSION = re.compile(r'(?m)^(version = ")(\d+\.\d+\.\d+)(")([ \t]*#.*)?\r?$')
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
@@ -141,9 +141,9 @@ def build(name, version, dest):
     env.update(GOOS=goos, GOARCH=goarch, CGO_ENABLED="0")
     if goarm:
         env["GOARM"] = goarm
-    path = dest / f"hexfetch_{version}_{name}"
+    path = dest / f"snowfetch_{version}_{name}"
     started = time.monotonic()
-    sh("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", path, "./src/cmd/hexfetch", env=env)
+    sh("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", path, "./src/cmd/snowfetch", env=env)
     with path.open("rb") as handle:
         header = handle.read(20)
     order = "<" if header[5:6] == b"\x01" else ">"
@@ -175,8 +175,8 @@ def verify_binaries(paths, version):
     host = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}.get(platform.machine().lower())
     for path in paths:
         if needle not in path.read_bytes():
-            raise Fail(f"{path.name}: embedded hexfetch.toml does not contain {needle.decode()}")
-        target = path.name.removeprefix(f"hexfetch_{version}_")
+            raise Fail(f"{path.name}: embedded snowfetch.toml does not contain {needle.decode()}")
+        target = path.name.removeprefix(f"snowfetch_{version}_")
         if target not in TARGETS or TARGETS[target][1] != host:
             continue
         try:
@@ -184,8 +184,8 @@ def verify_binaries(paths, version):
         except OSError:
             log(f"{path.name}: cannot be executed on this host, embedded version checked only")
             continue
-        if result.stdout.strip() != f"hexfetch {version}":
-            raise Fail(f"{path.name}: --version printed {result.stdout.strip()!r}, want 'hexfetch {version}'")
+        if result.stdout.strip() != f"snowfetch {version}":
+            raise Fail(f"{path.name}: --version printed {result.stdout.strip()!r}, want 'snowfetch {version}'")
         log(f"{path.name}: --version ok")
 
 
@@ -215,7 +215,7 @@ MODULE_FORMAT = "{{if and .Module (not .Module.Main)}}{{.Module.Path}}|{{.Module
 
 
 def license_text():
-    out = sh("go", "list", "-deps", "-f", MODULE_FORMAT, "./src/cmd/hexfetch").stdout
+    out = sh("go", "list", "-deps", "-f", MODULE_FORMAT, "./src/cmd/snowfetch").stdout
     found = {}
     for line in out.splitlines():
         if line.strip():
@@ -264,7 +264,7 @@ def tag_and_push(branch, tag, version):
     head = git("rev-parse", "HEAD")
     existing = sh("git", "rev-parse", "--verify", "-q", f"refs/tags/{tag}^{{commit}}", check=False).stdout.strip()
     if not existing:
-        sh("git", "tag", "-a", tag, "-m", f"Hexfetch {version}")
+        sh("git", "tag", "-a", tag, "-m", f"Snowfetch {version}")
     elif existing != head:
         raise Fail(f"tag {tag} points to another commit")
     sh("git", "push", "origin", f"HEAD:refs/heads/{branch}")
@@ -318,7 +318,7 @@ class GitHub:
 
 
 def parse():
-    parser = argparse.ArgumentParser(description="Build every target and publish a hexfetch release to GitHub.")
+    parser = argparse.ArgumentParser(description="Build every target and publish a snowfetch release to GitHub.")
     parser.add_argument("summary", nargs="?", help="short description of what changed, inserted into the release notes")
     parser.add_argument("--version", help="X.Y.Z, default: next patch version")
     parser.add_argument("--targets", default="all", help="comma-separated targets, default: all")
@@ -373,7 +373,7 @@ def main():
             "version": version,
             "tag": tag,
             "date": date.today().isoformat(),
-            "summary": args.summary or f"Hexfetch {version} release.",
+            "summary": args.summary or f"Snowfetch {version} release.",
             "assets": table(binaries),
             "changes": changes(previous),
             "compare": compare,
@@ -391,7 +391,7 @@ def main():
             committed = True
         tag_and_push(branch, tag, version)
         github = GitHub(project)
-        github.create(tag, f"Hexfetch {version}", body)
+        github.create(tag, f"Snowfetch {version}", body)
         github.upload(tag, assets)
         github.verify(tag, assets)
         log(f"done: https://github.com/{project}/releases/tag/{tag}")

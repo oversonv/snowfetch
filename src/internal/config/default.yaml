@@ -1,9 +1,9 @@
-# hexfetch default configuration (embedded into the binary).
+# snowfetch default configuration (embedded into the binary).
 # Mirrors the built-in defaults of `fastfetch --config none`.
-# Personal settings go to $HOME/hex/set/hexfetch.yaml and are layered on top of this file.
-# Create that file with: hexfetch --gen-config
-hexfetch:
-  # Logo name, "auto" (pick from /etc/os-release) or "none". List names with: hexfetch --list-logos
+# Personal settings go to $HOME/hex/set/snowfetch.yaml and are layered on top of this file.
+# Create that file with: snowfetch --gen-config
+snowfetch:
+  # Logo name, "auto" (pick from /etc/os-release) or "none". List names with: snowfetch --list-logos
   logo: auto
   display:
     separator: ": "

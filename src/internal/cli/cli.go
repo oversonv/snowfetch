@@ -33,7 +33,7 @@ type Options struct {
 }
 
 func Parse(args []string) (Options, error) {
-	set := pflag.NewFlagSet("hexfetch", pflag.ContinueOnError)
+	set := pflag.NewFlagSet("snowfetch", pflag.ContinueOnError)
 	set.SetOutput(io.Discard)
 	set.Usage = func() {}
 
@@ -51,7 +51,7 @@ func Parse(args []string) (Options, error) {
 	set.BoolVar(&o.MigrateConfig, "migrate-config", false, "Convert the legacy TOML config to YAML without changing the original")
 	set.BoolVar(&o.ListModules, "list-modules", false, "List available modules")
 	set.BoolVar(&o.ListLogos, "list-logos", false, "List available logos")
-	set.BoolVar(&o.Licenses, "licenses", false, "Print the hexfetch license and third-party notices")
+	set.BoolVar(&o.Licenses, "licenses", false, "Print the snowfetch license and third-party notices")
 	set.BoolVar(&o.Verbose, "verbose", false, "Show module categories and descriptions with --list-modules")
 	set.BoolVar(&o.Debug, "debug", false, "Show diagnostic details and skipped modules")
 	set.BoolVar(&o.ShowErrors, "show-errors", false, "Show skipped modules and their reasons")
@@ -114,20 +114,20 @@ func Parse(args []string) (Options, error) {
 }
 
 func usage(set *pflag.FlagSet) string {
-	return "Usage: hexfetch [options]\n\nOptions:\n" + set.FlagUsages() + `
+	return "Usage: snowfetch [options]\n\nOptions:\n" + set.FlagUsages() + `
 Examples:
-  hexfetch
-  hexfetch --logo-position right --padding 5
-  hexfetch -s "title:os:kernel:uptime"
-  hexfetch --structure "title:separator:os:shell:packages:break:colors"
-  hexfetch -c ./custom.yaml
-  hexfetch --key-type both
-  hexfetch --migrate-config
-  hexfetch --list-modules
-  hexfetch --list-logos
-  hexfetch --licenses
-  hexfetch --list-modules --verbose
-  hexfetch --debug -s "title:memory:cpu"
-  hexfetch --quiet
+  snowfetch
+  snowfetch --logo-position right --padding 5
+  snowfetch -s "title:os:kernel:uptime"
+  snowfetch --structure "title:separator:os:shell:packages:break:colors"
+  snowfetch -c ./custom.yaml
+  snowfetch --key-type both
+  snowfetch --migrate-config
+  snowfetch --list-modules
+  snowfetch --list-logos
+  snowfetch --licenses
+  snowfetch --list-modules --verbose
+  snowfetch --debug -s "title:memory:cpu"
+  snowfetch --quiet
 `
 }

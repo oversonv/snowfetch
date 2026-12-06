@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"hexfetch/src/internal/diag"
+	"snowfetch/src/internal/diag"
 )
 
 const (

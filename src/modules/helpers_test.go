@@ -312,7 +312,7 @@ func TestReadOSReleaseMissingIsUnsupported(t *testing.T) {
 }
 
 func TestRunCommandClassifiesMissingExecutable(t *testing.T) {
-	_, err := runCommand(time.Second, "hexfetch-command-that-does-not-exist")
+	_, err := runCommand(time.Second, "snowfetch-command-that-does-not-exist")
 	if !errors.Is(err, errors.ErrUnsupported) {
 		t.Fatalf("runCommand() error = %v, want errors.ErrUnsupported", err)
 	}

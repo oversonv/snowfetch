@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"hexfetch/src/internal/logo"
-	"hexfetch/src/modules"
+	"snowfetch/src/internal/logo"
+	"snowfetch/src/modules"
 )
 
 func fakeLogo(width int) logo.Logo {

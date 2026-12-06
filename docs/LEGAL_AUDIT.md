@@ -21,7 +21,7 @@ This avoids distributing those specific materials. It does not establish that ev
 
 | Component | Declared or identified license | Review result |
 | --- | --- | --- |
-| Hexfetch application code | MIT, root `LICENSE` | Notice present |
+| Snowfetch application code | MIT, root `LICENSE` | Notice present |
 | Fastfetch-derived logo collection and metadata | MIT | Copyright and license text included in `THIRD_PARTY_LICENSES` |
 | Neofetch-origin logos incorporated through fastfetch | MIT | Copyright and license text included in `THIRD_PARTY_LICENSES` |
 | `github.com/clipperhouse/uax29/v2 v2.2.0` | MIT | Notice included |

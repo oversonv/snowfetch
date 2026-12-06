@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"hexfetch/src/internal/diag"
+	"snowfetch/src/internal/diag"
 )
 
 func TestApplyFormat(t *testing.T) {

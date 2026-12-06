@@ -10,8 +10,8 @@ import (
 
 	"github.com/mattn/go-runewidth"
 
-	"hexfetch/src/internal/termcolor"
-	logodata "hexfetch/src/logo"
+	"snowfetch/src/internal/termcolor"
+	logodata "snowfetch/src/logo"
 )
 
 type catalog struct {

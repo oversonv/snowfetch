@@ -1,4 +1,4 @@
-# Hexfetch {{version}}
+# Snowfetch {{version}}
 
 {{summary}}
 
@@ -23,17 +23,17 @@ Static binaries without dependencies. Pick the file for your platform in the Ass
 
 1. Download the binary for your platform and `SHA256SUMS` into one directory.
 2. Verify: `sha256sum -c SHA256SUMS --ignore-missing`
-3. Make it executable and put it in your `PATH`: `chmod +x hexfetch_* && mv hexfetch_* ~/.local/bin/hexfetch`
+3. Make it executable and put it in your `PATH`: `chmod +x snowfetch_* && mv snowfetch_* ~/.local/bin/snowfetch`
 
 ## Licenses
 
-`LICENSE` and `THIRD_PARTY_LICENSES` are attached to this release. The same texts are embedded in the binary: run `hexfetch --licenses`.
+`LICENSE` and `THIRD_PARTY_LICENSES` are attached to this release. The same texts are embedded in the binary: run `snowfetch --licenses`.
 
 ## Quick start
 
-    hexfetch
-    hexfetch --gen-config
-    hexfetch --help
+    snowfetch
+    snowfetch --gen-config
+    snowfetch --help
 
 `--gen-config` creates the default YAML config and prints its location. Details are in the README.
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-# hexfetch
+# snowfetch
 
 **A fast system information fetch for Linux, in a single static Go binary.**
 
@@ -10,7 +10,7 @@
 ![Platform: Linux](https://img.shields.io/badge/platform-linux-informational)
 ![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8)
 
-[Install](#install) · [Quick start](#quick-start) · [Configuration](#configuration) · [Modules](#modules) · [Releases](https://github.com/oversonv/hexfetch/releases)
+[Install](#install) · [Quick start](#quick-start) · [Configuration](#configuration) · [Modules](#modules) · [Releases](https://github.com/oversonv/snowfetch/releases)
 
 <sub>Termux on Android (aarch64) with a customized module list.</sub>
 
@@ -31,7 +31,7 @@
 
 ### Prebuilt binary
 
-Download the file for your platform and `SHA256SUMS` from the [Releases](https://github.com/oversonv/hexfetch/releases) page.
+Download the file for your platform and `SHA256SUMS` from the [Releases](https://github.com/oversonv/snowfetch/releases) page.
 
 | Target | Platform |
 | --- | --- |
@@ -46,11 +46,11 @@ With one binary and `SHA256SUMS` in the current directory:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-chmod +x hexfetch_*
-mkdir -p ~/.local/bin && mv hexfetch_* ~/.local/bin/hexfetch
+chmod +x snowfetch_*
+mkdir -p ~/.local/bin && mv snowfetch_* ~/.local/bin/snowfetch
 ```
 
-In Termux, install it into `$PREFIX/bin` instead: `mv hexfetch_* "$PREFIX/bin/hexfetch"`.
+In Termux, install it into `$PREFIX/bin` instead: `mv snowfetch_* "$PREFIX/bin/snowfetch"`.
 
 The Linux binaries are static. The Android build uses the system linker (`/system/bin/linker64`) and needs no extra libraries.
 
@@ -59,23 +59,23 @@ The Linux binaries are static. The Android build uses the system linker (`/syste
 Requires Go 1.26 or newer (see `go.mod`).
 
 ```sh
-git clone https://github.com/oversonv/hexfetch.git
-cd hexfetch
-CGO_ENABLED=0 go build -o hexfetch ./src/cmd/hexfetch
-./hexfetch --version
+git clone https://github.com/oversonv/snowfetch.git
+cd snowfetch
+CGO_ENABLED=0 go build -o snowfetch ./src/cmd/snowfetch
+./snowfetch --version
 ```
 
 ## Quick start
 
 ```sh
-hexfetch                                   # default layout
-hexfetch --gen-config                      # write $HOME/hex/set/hexfetch.yaml
-hexfetch -s "title:separator:os:kernel:uptime"
-hexfetch --logo arch                       # another embedded logo (see --list-logos)
-hexfetch --logo auto                       # logo of the running distribution
-hexfetch --logo-position right --padding 4
-hexfetch --list-logos
-hexfetch --list-modules --verbose          # every module with category and description
+snowfetch                                   # default layout
+snowfetch --gen-config                      # write $HOME/hex/set/snowfetch.yaml
+snowfetch -s "title:separator:os:kernel:uptime"
+snowfetch --logo arch                       # another embedded logo (see --list-logos)
+snowfetch --logo auto                       # logo of the running distribution
+snowfetch --logo-position right --padding 4
+snowfetch --list-logos
+snowfetch --list-modules --verbose          # every module with category and description
 ```
 
 ## Command-line reference
@@ -84,7 +84,7 @@ Boolean flags also accept `=true` or `=false`.
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `-c, --config PATH` | `$HOME/hex/set/hexfetch.yaml` | Personal YAML config file. Also the destination for `--gen-config` and `--migrate-config` |
+| `-c, --config PATH` | `$HOME/hex/set/snowfetch.yaml` | Personal YAML config file. Also the destination for `--gen-config` and `--migrate-config` |
 | `-s, --structure LIST` | from config | Colon-separated modules to print. Selection and order only; module settings still come from YAML |
 | `-l, --logo NAME` | `auto` | Logo name or alias, `auto` (from `/etc/os-release`) or `none` |
 | `-p, --logo-position SIDE` | `left` | Logo side: `left` or `right` |
@@ -108,10 +108,10 @@ Layout options (`--logo-position`, `--padding`) are CLI-only and are not stored 
 
 ## Configuration
 
-Defaults are built into the binary (`src/internal/config/default.yaml`, embedded with `go:embed`) and mirror `fastfetch --config none`: same module list and order, separator `": "`, bold magenta keys and a bold blue title. Your personal file is `$HOME/hex/set/hexfetch.yaml`; it is layered on top of the defaults, so it only needs the settings you change. Use `-c PATH` to load another file. A missing default file is fine; a missing `-c` file produces a warning.
+Defaults are built into the binary (`src/internal/config/default.yaml`, embedded with `go:embed`) and mirror `fastfetch --config none`: same module list and order, separator `": "`, bold magenta keys and a bold blue title. Your personal file is `$HOME/hex/set/snowfetch.yaml`; it is layered on top of the defaults, so it only needs the settings you change. Use `-c PATH` to load another file. A missing default file is fine; a missing `-c` file produces a warning.
 
 ```sh
-hexfetch --gen-config
+snowfetch --gen-config
 ```
 
 `--gen-config` creates the parent directory if needed. If the file already exists, it exits with status 1 and leaves the file untouched.
@@ -122,12 +122,12 @@ A Termux-style profile (Fastfetch-like icons, Python version via the `command` m
 <summary>Default configuration</summary>
 
 ```yaml
-# hexfetch default configuration (embedded into the binary).
+# snowfetch default configuration (embedded into the binary).
 # Mirrors the built-in defaults of `fastfetch --config none`.
-# Personal settings go to $HOME/hex/set/hexfetch.yaml and are layered on top of this file.
-# Create that file with: hexfetch --gen-config
-hexfetch:
-  # Logo name, "auto" (pick from /etc/os-release) or "none". List names with: hexfetch --list-logos
+# Personal settings go to $HOME/hex/set/snowfetch.yaml and are layered on top of this file.
+# Create that file with: snowfetch --gen-config
+snowfetch:
+  # Logo name, "auto" (pick from /etc/os-release) or "none". List names with: snowfetch --list-logos
   logo: auto
   display:
     separator: ": "
@@ -175,7 +175,7 @@ hexfetch:
 
 ### Schema
 
-Everything lives under the `hexfetch` key (the old `nixfetch` key is still accepted as a deprecated alias and produces a warning). `logo` is a plain string, not a section.
+Everything lives under the `snowfetch` key. `logo` is a plain string, not a section.
 
 | Key | Type | Description |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ Options are validated against the schema owned by each module. Currently support
 Network information with a custom endpoint:
 
 ```yaml
-hexfetch:
+snowfetch:
   modules:
     items:
       - title
@@ -249,7 +249,7 @@ hexfetch:
 Your own command as a line. `command` is not part of the default list, so add it to `items`:
 
 ```yaml
-hexfetch:
+snowfetch:
   modules:
     items:
       - title
@@ -267,7 +267,7 @@ hexfetch:
 Key icons work as in fastfetch. Set `display.key.type` to `icon` or `both` and give a module a `key_icon`. Most glyphs need a Nerd Font. A module without `key_icon` always prints its plain key.
 
 ```yaml
-hexfetch:
+snowfetch:
   display:
     key:
       type: both
@@ -287,11 +287,11 @@ hexfetch:
 <details>
 <summary>Moving from <code>$HOME/nixos/nixos.toml</code></summary>
 
-Old `nixos.toml`, `config.jsonc` and `config.json` files are not loaded automatically. If the default YAML file is missing and a legacy TOML file exists, hexfetch prints a warning with its path.
+Old `nixos.toml`, `config.jsonc` and `config.json` files are not loaded automatically. If the default YAML file is missing and a legacy TOML file exists, snowfetch prints a warning with its path.
 
 ```sh
-hexfetch --migrate-config                 # writes $HOME/hex/set/hexfetch.yaml
-hexfetch --migrate-config -c ./new.yaml   # choose the destination
+snowfetch --migrate-config                 # writes $HOME/hex/set/snowfetch.yaml
+snowfetch --migrate-config -c ./new.yaml   # choose the destination
 ```
 
 The migration validates the converted settings and writes only supported, normalized values. It keeps the original TOML, drops obsolete logo settings, reports unsupported fields and refuses to overwrite an existing destination. A legacy title missing from `modules.items` is inserted before the first separator, or at the start of the list. JSONC is not migrated.
@@ -300,7 +300,7 @@ The migration validates the converted settings and writes only supported, normal
 
 ## Logo and colors
 
-All logos are embedded in the binary (`src/logo/ascii/<letter>/<name>.txt`); hexfetch reads no logo files from disk. The default `auto` mode selects a logo using `/etc/os-release` fields `ID`, `ID_LIKE` and `NAME`. If no distribution logo matches, the generic `linux` logo is used.
+All logos are embedded in the binary (`src/logo/ascii/<letter>/<name>.txt`); snowfetch reads no logo files from disk. The default `auto` mode selects a logo using `/etc/os-release` fields `ID`, `ID_LIKE` and `NAME`. If no distribution logo matches, the generic `linux` logo is used.
 
 - `--list-logos` prints every embedded name. Distribution aliases such as `amzn` resolve to their corresponding logo.
 - `--logo NAME` selects a specific embedded logo.
@@ -310,7 +310,7 @@ All logos are embedded in the binary (`src/logo/ascii/<letter>/<name>.txt`); hex
 
 **Logo file format.** `$1`..`$9` switch to the corresponding flat color slot and `$$` prints a literal `$`. Each slot uses a color from `src/logo/colors.txt` (`name=sgr:34,sgr:37` or `name=79;157;207`).
 
-**Color depth.** hexfetch uses truecolor when `COLORTERM` is `truecolor` or `24bit`. Otherwise it also uses truecolor unless `TERM` is one of `linux`, `dumb`, `vt100`, `vt220`, `ansi` or `screen`, in which case logo colors are converted to the nearest ANSI 256-color codes.
+**Color depth.** snowfetch uses truecolor when `COLORTERM` is `truecolor` or `24bit`. Otherwise it also uses truecolor unless `TERM` is one of `linux`, `dumb`, `vt100`, `vt220`, `ansi` or `screen`, in which case logo colors are converted to the nearest ANSI 256-color codes.
 
 ## Output behavior
 
@@ -324,7 +324,7 @@ All logos are embedded in the binary (`src/logo/ascii/<letter>/<name>.txt`); hex
 
 ## Modules
 
-Run `hexfetch --list-modules --verbose` for the same list from your binary.
+Run `snowfetch --list-modules --verbose` for the same list from your binary.
 
 <details>
 <summary>All 62 modules</summary>
@@ -425,7 +425,7 @@ Run `hexfetch --list-modules --verbose` for the same list from your binary.
 
 Notes:
 
-- `publicip` and `weather` make network requests only when listed in `modules.items`. The endpoint comes from the `url` option or from `HEXFETCH_PUBLIC_IP_URL` and `HEXFETCH_WEATHER_URL`.
+- `publicip` and `weather` make network requests only when listed in `modules.items`. The endpoint comes from the `url` option or from `SNOWFETCH_PUBLIC_IP_URL` and `SNOWFETCH_WEATHER_URL`.
 - `command`, `wallpaper`, `wmtheme`, `media`, `player` and `weather` call external programs such as `playerctl`, `swww`, `hyprctl`, `gsettings` and `xfconf-query`, with timeouts.
 - `cpuusage` takes two `/proc/stat` samples about 150 ms apart. `gpuusage` reads amdgpu sysfs or calls `nvidia-smi`.
 - Hardware modules read `/proc` and `/sys`. Where those are restricted (containers, proot, Android), the affected modules are skipped.
@@ -440,7 +440,7 @@ Diagnostics go to stderr before the output.
 | `Warning` | Configuration, logo or module-selection problem | Always |
 | `Info` | Loaded config path, modules that do not apply to this system | Only with `--debug` or `--show-errors` |
 
-- `--debug` (or `HEXFETCH_DEBUG=1`) also adds the underlying error or panic stack.
+- `--debug` (or `SNOWFETCH_DEBUG=1`) also adds the underlying error or panic stack.
 - `--quiet` hides all diagnostics.
 - Diagnostic colors are used only when stderr is a terminal.
 - Modules that do not apply to the system are skipped silently.
@@ -458,17 +458,15 @@ Diagnostics go to stderr before the output.
 | Variable | Effect |
 | --- | --- |
 | `NO_COLOR` | Any non-empty value disables ANSI colors |
-| `HEXFETCH_DEBUG` | `1` or `true` enables `--debug` |
-| `HEXFETCH_PUBLIC_IP_URL` | Default endpoint of `publicip` |
-| `HEXFETCH_WEATHER_URL` | Default endpoint of `weather` |
+| `SNOWFETCH_DEBUG` | `1` or `true` enables `--debug` |
+| `SNOWFETCH_PUBLIC_IP_URL` | Default endpoint of `publicip` |
+| `SNOWFETCH_WEATHER_URL` | Default endpoint of `weather` |
 | `COLORTERM`, `TERM` | Color depth detection |
 | `COLUMNS` | Last-resort terminal width |
 
-The old `NIXFETCH_DEBUG`, `NIXFETCH_PUBLIC_IP_URL` and `NIXFETCH_WEATHER_URL` names still work as deprecated fallbacks.
-
 ## Platform support
 
-hexfetch is Linux-only by design. Windows and macOS are not supported. Android is supported through Termux (`android-arm64`, `aarch64`).
+snowfetch is Linux-only by design. Windows and macOS are not supported. Android is supported through Termux (`android-arm64`, `aarch64`).
 
 ## Development
 
@@ -481,7 +479,7 @@ go test ./...
 Module tests run against fixtures in `src/modules/testdata`, so they do not depend on the host system.
 
 ```text
-src/cmd/hexfetch/      entry point and main flow
+src/cmd/snowfetch/      entry point and main flow
 src/internal/cli/      flag parsing
 src/internal/config/   YAML loading, validation, TOML migration
 src/internal/termcolor/ ANSI color conversion and color-depth detection
@@ -501,7 +499,7 @@ src/legal/             embedded license texts
 
 The distribution logos are derived from the [fastfetch](https://github.com/fastfetch-cli/fastfetch) project and are covered by the upstream MIT notices documented in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
-hexfetch is an independent project and is not affiliated with or endorsed by fastfetch or any Linux distribution. Distribution names and logos belong to their respective owners and are included for identification only. Notices for bundled third-party assets and Go dependencies are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and are embedded in every binary: `hexfetch --licenses`.
+snowfetch is an independent project and is not affiliated with or endorsed by fastfetch or any Linux distribution. Distribution names and logos belong to their respective owners and are included for identification only. Notices for bundled third-party assets and Go dependencies are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and are embedded in every binary: `snowfetch --licenses`.
 
 ## License
 

@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"hexfetch/src/internal/cli"
-	"hexfetch/src/internal/config"
-	"hexfetch/src/internal/diag"
-	"hexfetch/src/internal/logo"
-	"hexfetch/src/internal/render"
-	"hexfetch/src/internal/termcolor"
-	"hexfetch/src/modules"
+	"snowfetch/src/internal/cli"
+	"snowfetch/src/internal/config"
+	"snowfetch/src/internal/diag"
+	"snowfetch/src/internal/logo"
+	"snowfetch/src/internal/render"
+	"snowfetch/src/internal/termcolor"
+	"snowfetch/src/modules"
 )
 
 type formatWarningModule struct{}
@@ -106,19 +106,19 @@ func TestRunNoColorRendersSingleEmbeddedLogo(t *testing.T) {
 	}
 }
 
-func TestRunGenConfigUsesHexHexfetchYAMLPath(t *testing.T) {
+func TestRunGenConfigUsesHexSnowfetchYAMLPath(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	if code := run([]string{"--gen-config"}); code != 0 {
 		t.Fatalf("run(--gen-config) = %d, want 0", code)
 	}
-	path := home + "/hex/set/hexfetch.yaml"
+	path := home + "/hex/set/snowfetch.yaml"
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("generated config is missing: %v", err)
 	}
-	if !strings.Contains(string(data), "\nhexfetch:\n") {
+	if !strings.Contains(string(data), "\nsnowfetch:\n") {
 		t.Fatalf("generated config does not contain YAML namespace: %s", data)
 	}
 	if strings.Contains(string(data), "\n  logo:\n") {
@@ -129,7 +129,7 @@ func TestRunGenConfigUsesHexHexfetchYAMLPath(t *testing.T) {
 func TestRunGenConfigDoesNotOverwriteExistingFile(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	path := home + "/hex/set/hexfetch.yaml"
+	path := home + "/hex/set/snowfetch.yaml"
 	if err := os.MkdirAll(home+"/hex/set", 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -197,14 +197,14 @@ func TestRunMigrateConfigPreservesLegacyTOML(t *testing.T) {
 	if err := os.MkdirAll(home+"/nixos", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	legacy := "[hexfetch.display]\nseparator = \" :: \"\n\n[hexfetch.modules]\nitems = [\"title\", \"separator\"]\n\n[hexfetch.modules.title]\nformat = \"Migrated\"\n"
+	legacy := "[snowfetch.display]\nseparator = \" :: \"\n\n[snowfetch.modules]\nitems = [\"title\", \"separator\"]\n\n[snowfetch.modules.title]\nformat = \"Migrated\"\n"
 	if err := os.WriteFile(source, []byte(legacy), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if code := run([]string{"--migrate-config", "--quiet"}); code != 0 {
 		t.Fatalf("run(--migrate-config) = %d", code)
 	}
-	destination := home + "/hex/set/hexfetch.yaml"
+	destination := home + "/hex/set/snowfetch.yaml"
 	loaded, diagnostics := config.Load(destination)
 	if loaded.Display.Separator != " :: " || loaded.Modules.Settings["title"].Format != "Migrated" {
 		t.Fatalf("migrated configuration = %+v, %+v", loaded.Display, loaded.Modules.Settings)
@@ -235,11 +235,11 @@ func TestNoColorEnvironmentIsConsistent(t *testing.T) {
 func TestRunLoadsYAMLAndRendersConfiguredTitleSeparatorWithStructure(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	path := home + "/hex/set/hexfetch.yaml"
+	path := home + "/hex/set/snowfetch.yaml"
 	if err := os.MkdirAll(home+"/hex/set", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	document := "hexfetch:\n  modules:\n    items:\n      - title\n      - separator\n    title:\n      format: \"Config title\"\n"
+	document := "snowfetch:\n  modules:\n    items:\n      - title\n      - separator\n    title:\n      format: \"Config title\"\n"
 	if err := os.WriteFile(path, []byte(document), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -260,11 +260,11 @@ func TestRunFormatWarningsUseDiagnosticsAndRespectQuiet(t *testing.T) {
 	modules.Register(formatWarningModule{})
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	path := home + "/hex/set/hexfetch.yaml"
+	path := home + "/hex/set/snowfetch.yaml"
 	if err := os.MkdirAll(home+"/hex/set", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	document := "hexfetch:\n  modules:\n    items:\n      - format-warning-test\n    format-warning-test:\n      format: \"{unknown}\"\n"
+	document := "snowfetch:\n  modules:\n    items:\n      - format-warning-test\n    format-warning-test:\n      format: \"{unknown}\"\n"
 	if err := os.WriteFile(path, []byte(document), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -375,8 +375,8 @@ func TestRunListLogos(t *testing.T) {
 }
 
 func TestRunLogoNoneHidesLogo(t *testing.T) {
-	configPath := t.TempDir() + "/hexfetch.yaml"
-	if err := os.WriteFile(configPath, []byte("hexfetch:\n  logo: none\n"), 0600); err != nil {
+	configPath := t.TempDir() + "/snowfetch.yaml"
+	if err := os.WriteFile(configPath, []byte("snowfetch:\n  logo: none\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 

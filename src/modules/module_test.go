@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"hexfetch/src/internal/diag"
+	"snowfetch/src/internal/diag"
 )
 
 type unsupportedProbe struct{}

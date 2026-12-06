@@ -1,4 +1,4 @@
-module hexfetch
+module snowfetch
 
 go 1.26
 

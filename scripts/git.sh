@@ -8,5 +8,5 @@ if ! git diff --cached --quiet; then
 fi
 git pull --rebase
 git push origin HEAD
-CGO_ENABLED=0 go build -o hexfetch ./src/cmd/hexfetch
-echo "built: $(pwd)/hexfetch"
+CGO_ENABLED=0 go build -o snowfetch ./src/cmd/snowfetch
+echo "built: $(pwd)/snowfetch"

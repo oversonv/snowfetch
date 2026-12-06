@@ -5,8 +5,8 @@ import (
 	"io"
 	"strings"
 
-	"hexfetch/src/internal/logo"
-	"hexfetch/src/modules"
+	"snowfetch/src/internal/logo"
+	"snowfetch/src/modules"
 )
 
 type Options struct {

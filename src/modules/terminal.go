@@ -66,7 +66,7 @@ func isWrapperProcess(name string) bool {
 	}
 	switch name {
 	case "sudo", "su", "doas", "login", "script", "env", "nohup", "timeout",
-		"sshd", "ssh", "dumb-init", "go", "make", "fastfetch", "hexfetch":
+		"sshd", "ssh", "dumb-init", "go", "make", "fastfetch", "snowfetch":
 		return true
 	}
 	for _, prefix := range []string{"tmux", "screen", "proot", ".l2s", "ld-"} {

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPO="oversonv/hexfetch"
+REPO="oversonv/snowfetch"
 API="https://api.github.com/repos/$REPO/releases"
 DL="https://github.com/$REPO/releases/download"
 
@@ -20,7 +20,7 @@ fi
 
 detect_target() {
     os=$(uname -s)
-    [ "$os" = "Linux" ] || die "unsupported OS: $os (hexfetch supports Linux and Android/Termux only)"
+    [ "$os" = "Linux" ] || die "unsupported OS: $os (snowfetch supports Linux and Android/Termux only)"
 
     case "$(uname -m)" in
         x86_64|amd64)            arch=amd64 ;;
@@ -40,8 +40,8 @@ detect_target() {
 }
 
 detect_dir() {
-    if [ -n "${HEXFETCH_INSTALL_DIR:-}" ]; then
-        echo "$HEXFETCH_INSTALL_DIR"
+    if [ -n "${SNOWFETCH_INSTALL_DIR:-}" ]; then
+        echo "$SNOWFETCH_INSTALL_DIR"
     elif [ -n "${PREFIX:-}" ] && [ -d "$PREFIX/bin" ] && [ "${PREFIX#*com.termux}" != "$PREFIX" ]; then
         echo "$PREFIX/bin"
     elif [ "$(id -u)" = "0" ]; then
@@ -69,8 +69,8 @@ main() {
     target=$(detect_target)
     dir=$(detect_dir)
 
-    if [ -n "${HEXFETCH_VERSION:-}" ]; then
-        version=${HEXFETCH_VERSION#v}
+    if [ -n "${SNOWFETCH_VERSION:-}" ]; then
+        version=${SNOWFETCH_VERSION#v}
         tag="v$version"
     else
         say "Looking up the latest release..."
@@ -79,12 +79,12 @@ main() {
         version=${tag#v}
     fi
 
-    file="hexfetch_${version}_${target}"
+    file="snowfetch_${version}_${target}"
     say "Platform: $target"
     say "Version:  $version"
-    say "Target:   $dir/hexfetch"
+    say "Target:   $dir/snowfetch"
 
-    tmp=$(mktemp -d 2>/dev/null || mktemp -d -t hexfetch)
+    tmp=$(mktemp -d 2>/dev/null || mktemp -d -t snowfetch)
     trap 'rm -rf "$tmp"' EXIT INT TERM
 
     say "Downloading $file..."
@@ -106,11 +106,11 @@ main() {
     fi
 
     chmod +x "$tmp/$file"
-    mkdir -p "$dir" 2>/dev/null || die "cannot create $dir (try sudo, or set HEXFETCH_INSTALL_DIR)"
-    [ -w "$dir" ] || die "$dir is not writable (try sudo, or set HEXFETCH_INSTALL_DIR)"
-    mv -f "$tmp/$file" "$dir/hexfetch"
+    mkdir -p "$dir" 2>/dev/null || die "cannot create $dir (try sudo, or set SNOWFETCH_INSTALL_DIR)"
+    [ -w "$dir" ] || die "$dir is not writable (try sudo, or set SNOWFETCH_INSTALL_DIR)"
+    mv -f "$tmp/$file" "$dir/snowfetch"
 
-    say "Installed: $dir/hexfetch"
+    say "Installed: $dir/snowfetch"
 
     case ":$PATH:" in
         *":$dir:"*) ;;
@@ -128,7 +128,7 @@ main() {
     esac
 
     say ""
-    say "Run:  hexfetch    (config: hexfetch --gen-config)"
+    say "Run:  snowfetch    (config: snowfetch --gen-config)"
 }
 
 main "$@"

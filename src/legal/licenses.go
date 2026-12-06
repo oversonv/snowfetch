@@ -3,7 +3,7 @@ package legal
 
 import _ "embed"
 
-// License is the hexfetch license (MIT).
+// License is the snowfetch license (MIT).
 //
 //go:embed LICENSE
 var License string

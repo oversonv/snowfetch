@@ -6,14 +6,14 @@ import (
 	"os"
 	"strings"
 
-	"hexfetch/src/internal/cli"
-	"hexfetch/src/internal/config"
-	"hexfetch/src/internal/diag"
-	"hexfetch/src/internal/logo"
-	"hexfetch/src/internal/render"
-	"hexfetch/src/internal/termcolor"
-	legal "hexfetch/src/legal"
-	"hexfetch/src/modules"
+	"snowfetch/src/internal/cli"
+	"snowfetch/src/internal/config"
+	"snowfetch/src/internal/diag"
+	"snowfetch/src/internal/logo"
+	"snowfetch/src/internal/render"
+	"snowfetch/src/internal/termcolor"
+	legal "snowfetch/src/legal"
+	"snowfetch/src/modules"
 )
 
 func main() {
@@ -23,7 +23,7 @@ func main() {
 func run(args []string) int {
 	opts, err := cli.Parse(args)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "hexfetch: %v\nTry 'hexfetch --help' for more information.\n", err)
+		fmt.Fprintf(os.Stderr, "snowfetch: %v\nTry 'snowfetch --help' for more information.\n", err)
 		return 2
 	}
 	switch {
@@ -31,7 +31,7 @@ func run(args []string) int {
 		fmt.Print(opts.Usage)
 		return 0
 	case opts.Version:
-		fmt.Println("hexfetch " + appVersion())
+		fmt.Println("snowfetch " + appVersion())
 		return 0
 	case opts.ListModules:
 		for _, name := range modules.Names() {
@@ -84,7 +84,7 @@ func run(args []string) int {
 	}
 	applyOverrides(&cfg, opts, diagnostics)
 
-	debug := opts.Debug || envEnabled("HEXFETCH_DEBUG") || envEnabled("NIXFETCH_DEBUG")
+	debug := opts.Debug || envEnabled("SNOWFETCH_DEBUG")
 	color := colorEnabled(opts.NoColor)
 	logoImage := loadLogo(cfg, color, diagnostics)
 	position := "left"
@@ -120,7 +120,7 @@ func run(args []string) int {
 	}
 	diag.Print(os.Stderr, diagnostics.All(), diagnosticColorEnabled(opts.NoColor), debug, opts.Quiet, opts.ShowErrors)
 	if err := render.Render(os.Stdout, entries, renderOptions); err != nil {
-		fmt.Fprintf(os.Stderr, "hexfetch: %v\n", err)
+		fmt.Fprintf(os.Stderr, "snowfetch: %v\n", err)
 		return 1
 	}
 	return 0
@@ -132,7 +132,7 @@ func generateConfig(opts cli.Options) int {
 		path = *opts.Config
 	}
 	if err := config.Generate(path); err != nil {
-		fmt.Fprintf(os.Stderr, "hexfetch: %v\n", err)
+		fmt.Fprintf(os.Stderr, "snowfetch: %v\n", err)
 		return 1
 	}
 	fmt.Println("Config written to " + path)
@@ -146,7 +146,7 @@ func migrateConfig(opts cli.Options) int {
 	}
 	diagnostics, err := config.MigrateLegacyTOML(config.LegacyTOMLPath(), destination)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "hexfetch: %v\n", err)
+		fmt.Fprintf(os.Stderr, "snowfetch: %v\n", err)
 		return 1
 	}
 	diag.Print(os.Stderr, diagnostics, false, opts.Debug, opts.Quiet, opts.ShowErrors)

@@ -1,4 +1,4 @@
-hexfetch embeds ASCII logos derived from the fastfetch project
+snowfetch embeds ASCII logos derived from the fastfetch project
 (src/logo/ascii/**, src/logo/colors.txt, src/logo/aliases.txt).
 
 fastfetch: https://github.com/fastfetch-cli/fastfetch
